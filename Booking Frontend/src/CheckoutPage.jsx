@@ -69,8 +69,24 @@ export const CheckoutPage = () => {
                 handler: async function (paymentResponse) {
                     console.log("Payment successful!");
                     console.log(paymentResponse);
+                    try {
+                        const response = await api.post("http://localhost:8000/events/event/verify-payment",
+                        {
+                          razorpay_order_id: paymentResponse.razorpay_order_id,
+                          razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                          razorpay_signature: paymentResponse.razorpay_signature,
+                          eventId: bookingData.event._id,
+                          seats: bookingData.electedSeats
+                        }
+                        );
 
-                    // Next: Call backend payment verification API
+                        console.log(response.data);
+
+                        // Navigate to booking confirmation page
+
+                    } catch (error) {
+                      console.log("Payment verification failed:", error);
+                    }
                 },
 
                 prefill: {
